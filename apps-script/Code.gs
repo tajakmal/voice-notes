@@ -13,12 +13,13 @@
  */
 
 // ---------- Settings you can change ----------
-var FOLDER_NAME = "Baba's Autobiography";   // Drive folder that holds everything
+var FOLDER_ID = '19Q2IHx-1LIu9Gu_1E3u9clBrS5vWBUKs'; // Taj's AUTOBIOGRAPHY folder in Drive
+var FOLDER_NAME = "Baba's Autobiography";   // only used if FOLDER_ID is empty
 var AUDIO_SUBFOLDER = 'Audio recordings';    // original voice files go here
 var DOC_TITLE_SUFFIX = 'স্মৃতিকথা';           // doc title: "2026-12-10 স্মৃতিকথা"
 var MODEL_ID = 'scribe_v3';
 var LANGUAGE = 'bn';                         // Bangla
-var SECONDARY_LANGUAGES = ['en'];            // English words mixed in
+var SECONDARY_LANGUAGES = ['en'];            // English mixed in, even mid-sentence (Scribe v3 code-switching)
 var REMOVE_FILLER_WORDS = true;              // drops "uh", "um", false starts
 var BODY_FONT_SIZE = 14;                     // bigger text for easy reading
 // Optional: add family names, places and unusual words in the script property
@@ -208,7 +209,7 @@ function paragraphsFrom_(text) {
 
 function getFolder_() {
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty('FOLDER_ID');
+  var id = props.getProperty('FOLDER_ID') || FOLDER_ID;
   if (id) {
     try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {}
   }

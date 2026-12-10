@@ -5,7 +5,7 @@ About 10 minutes. You only do this once. (Or ask Claude to do steps 2 to 4 for y
 ## What you end up with
 
 - A page on Baba's phone with one big button. He taps, talks in Bangla, taps again.
-- In Google Drive, a folder called **Baba's Autobiography** with one Google Doc per day (for example `2026-12-10 স্মৃতিকথা`). Each recording is added with a time heading, plus a small link to the original audio.
+- In the Google Drive folder **AUTOBIOGRAPHY** (already set in the code), one Google Doc per day (for example `2026-12-10 স্মৃতিকথা`). Each recording is added with a time heading, plus a small link to the original audio.
 - The original voice recordings are kept in the **Audio recordings** subfolder.
 
 ## 1. Get an ElevenLabs API key
@@ -18,7 +18,7 @@ Cost: about $0.20 per hour of audio. The free plan includes some hours each mont
 
 ## 2. Create the Google Apps Script
 
-Sign in to the Google account that should own the notes (Baba's, or yours if you will share the folder with him).
+Sign in to the Google account that owns the AUTOBIOGRAPHY folder. To let Baba edit his notes on his own account, share that folder with him as an Editor.
 
 1. Open script.google.com and click **New project**. Name it `Baba Voice Notes`.
 2. Delete what is in `Code.gs` and paste in the whole `apps-script/Code.gs` file.
