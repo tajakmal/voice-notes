@@ -7,106 +7,124 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="স্মৃতিকথা">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f7f1e6">
+<meta name="theme-color" content="#ffffff">
 <title>আমার স্মৃতিকথা</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f7f1e6;
-    --ink: #2b2118;
-    --muted: #7a6a58;
-    --green: #2f7d4f;
-    --green-dark: #1f5a37;
-    --red: #c0392b;
-    --red-dark: #8e2a20;
-    --card: #fffaf1;
+    --green: #006a4e; --green-lip: #004a36; --green-soft: #eef5f1; --green-line: #e1ebe5;
+    --red: #f42a41; --red-lip: #b30f25;
+    --ink: #14201b; --muted: rgba(20,32,27,0.55); --warn: #a0331f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; background: #ffffff; }
   body {
-    font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
-    background: var(--paper);
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, system-ui, sans-serif;
     color: var(--ink);
     display: flex; flex-direction: column; align-items: center;
-    padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    padding: max(28px, calc(env(safe-area-inset-top) + 14px)) 22px max(22px, env(safe-area-inset-bottom));
     min-height: 100%;
     -webkit-user-select: none; user-select: none;
   }
-  header { text-align: center; margin-top: 8px; }
-  h1 { font-size: 34px; margin: 0; font-weight: 700; letter-spacing: 0.5px; }
-  .date { font-size: 20px; color: var(--muted); margin-top: 2px; }
+  body > * { width: 100%; max-width: 460px; }
+  header { display: flex; flex-direction: column; align-items: center; }
+  .date { background: var(--green-soft); color: var(--muted); font-size: 15px; font-weight: 500; padding: 5px 14px; border-radius: 999px; }
+  h1 { margin: 8px 0 0; font-family: 'Tiro Bangla', serif; font-weight: 400; font-size: 34px; line-height: 1.3; color: var(--green); }
 
-  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 520px; gap: 18px; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 18px 0; }
 
-  .mic-wrap { position: relative; width: min(72vw, 300px); aspect-ratio: 1; display: grid; place-items: center; }
-  .level { position: absolute; inset: 0; border-radius: 50%; background: rgba(192,57,43,0.18); transform: scale(1); transition: transform 90ms linear; }
+  .orb { --d: min(66vw, 270px); position: relative; width: var(--d); aspect-ratio: 1; margin: calc(var(--d) * 0.1) 0; }
+  .shell { position: absolute; inset: 0; border-radius: 50%; background: #f2f7f4; }
+  .ring { position: absolute; inset: -11%; display: none; transition: transform 90ms linear; pointer-events: none; }
+  .ring svg { width: 100%; height: 100%; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  body.recording .ring { display: block; }
   #bigBtn {
-    position: relative; width: 100%; height: 100%; border-radius: 50%; border: none; cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, #3f9a63, var(--green) 55%, var(--green-dark));
-    color: #fff; font-family: inherit;
-    box-shadow: 0 14px 30px rgba(31,90,55,0.35), inset 0 -6px 0 rgba(0,0,0,0.15);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    transition: transform 120ms ease, background 200ms ease;
+    position: absolute; inset: 12.6%; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+    background: var(--green); color: #fff; box-shadow: 0 8px 0 var(--green-lip);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 110ms ease, box-shadow 110ms ease, background 200ms ease;
+    touch-action: manipulation;
   }
-  #bigBtn:active { transform: scale(0.97); }
-  #bigBtn svg { width: 34%; height: auto; }
-  #bigBtn .label { font-size: clamp(30px, 9vw, 42px); font-weight: 700; line-height: 1.1; }
-  body.recording #bigBtn {
-    background: radial-gradient(circle at 35% 30%, #d9544a, var(--red) 55%, var(--red-dark));
-    box-shadow: 0 14px 30px rgba(142,42,32,0.35), inset 0 -6px 0 rgba(0,0,0,0.15);
-  }
-  .hint { font-size: 24px; text-align: center; min-height: 1.4em; font-weight: 600; }
-  .timer { font-variant-numeric: tabular-nums; }
+  #bigBtn:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--green-lip); }
+  body.recording #bigBtn { background: var(--red); box-shadow: 0 8px 0 var(--red-lip); }
+  body.recording #bigBtn:active { box-shadow: 0 3px 0 var(--red-lip); }
+  #bigBtn svg { width: 36%; height: auto; }
+  #iconStop { width: 30% !important; }
 
-  .status { font-size: 19px; text-align: center; color: var(--muted); min-height: 1.4em; padding: 0 8px; }
-  .status.ok { color: var(--green-dark); }
-  .status.warn { color: #a05a00; }
+  .caption { min-height: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .say { font-size: 26px; font-weight: 600; }
+  .timer { display: none; font-size: 52px; font-weight: 600; line-height: 1; letter-spacing: 1px; color: var(--red); font-variant-numeric: tabular-nums; }
+  .listening { display: none; font-size: 18px; font-weight: 500; color: var(--muted); align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  body.recording .say { display: none; }
+  body.recording .timer { display: block; }
+  body.recording .listening { display: flex; }
+  .saved { display: none; align-items: center; gap: 8px; background: var(--green-soft); color: var(--green); font-size: 16px; font-weight: 600; padding: 8px 16px; border-radius: 999px; }
+  .saved.show { display: inline-flex; }
+  body.recording .saved { display: none; }
+  .status { font-size: 17px; color: var(--muted); min-height: 1.3em; padding: 0 8px; }
+  .status.warn { color: var(--warn); }
+  body.recording .status { display: none; }
 
-  .last { width: 100%; background: var(--card); border-radius: 18px; padding: 16px 18px; font-size: 21px; line-height: 1.6;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-height: 30vh; overflow: auto; display: none; white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
+  .last { display: none; background: #f3f7f5; border: 1.5px solid var(--green-line); border-radius: 24px; padding: 14px 18px 16px; margin-bottom: 14px;
+    max-height: 28vh; overflow: auto; -webkit-user-select: text; user-select: text; }
   .last.show { display: block; }
-  .last .tag { font-size: 15px; color: var(--green-dark); font-weight: 700; margin-bottom: 4px; }
+  body.recording .last { display: none; }
+  .last .tag { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  #lastText { font-size: 18px; line-height: 1.6; white-space: pre-wrap; }
 
   #openBtn {
-    width: 100%; max-width: 520px; font-family: inherit; font-size: 26px; font-weight: 700;
-    padding: 18px 16px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-family: inherit; font-size: 22px; font-weight: 600; color: #fff;
+    background: var(--green); border: none; border-radius: 26px; padding: 14px 18px; cursor: pointer;
+    box-shadow: 0 5px 0 var(--green-lip); transition: transform 110ms ease, box-shadow 110ms ease, opacity 200ms;
   }
-  #openBtn:active { background: #f0e8da; }
+  #openBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-lip); }
+  #openBtn .ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--green); display: flex; align-items: center; justify-content: center; }
   body.recording #openBtn { opacity: 0.35; pointer-events: none; }
 
-  .setup { display: none; width: 100%; max-width: 520px; background: var(--card); padding: 20px; border-radius: 16px; font-size: 17px; }
+  .setup { display: none; background: #f3f7f5; padding: 20px; border-radius: 16px; font-size: 17px; }
   .setup input { width: 100%; font-size: 16px; padding: 10px; margin: 6px 0 14px; border-radius: 8px; border: 1px solid #bbb; font-family: monospace; -webkit-user-select: text; user-select: text; }
   .setup button { font-size: 18px; padding: 10px 18px; border-radius: 10px; border: none; background: var(--green); color: #fff; }
-  body.needs-setup main, body.needs-setup #openBtn { display: none; }
+  body.needs-setup main, body.needs-setup #openBtn, body.needs-setup #last { display: none; }
   body.needs-setup .setup { display: block; }
-  .tiny { font-size: 12px; color: #a89886; margin-top: 10px; text-align: center; min-height: 1em; word-break: break-word; }
+  .tiny { font-size: 12px; color: #9aa8a1; margin-top: 10px; text-align: center; min-height: 1em; word-break: break-word; }
+  @media (max-height: 700px) { .orb { --d: min(56vw, 210px); } .caption { min-height: 92px; } main { gap: 16px; } }
 </style>
 </head>
 <body>
   <header>
-    <h1>আমার স্মৃতিকথা</h1>
     <div class="date" id="today"></div>
+    <h1>স্মৃতিকথা</h1>
   </header>
 
   <main>
-    <div class="mic-wrap">
-      <div class="level" id="level"></div>
+    <div class="orb">
+      <div class="shell"></div>
+      <div class="ring" id="level"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="152" stroke="#f42a41" stroke-width="4" stroke-dasharray="12 9" stroke-linecap="round" fill="none"/></svg></div>
       <button id="bigBtn" aria-label="কথা বলুন">
-        <svg id="iconMic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
-        <svg id="iconStop" viewBox="0 0 24 24" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
-        <span class="label" id="btnLabel">কথা বলুন</span>
+        <svg id="iconMic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.5"/></svg>
+        <svg id="iconStop" viewBox="0 0 24 24" style="display:none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor"/></svg>
       </button>
     </div>
-    <div class="hint" id="hint">শুরু করতে বোতামে চাপুন</div>
-    <div class="status" id="status"></div>
-    <div class="last" id="last"><div class="tag">✓ শেষ যা লেখা হয়েছে</div><div id="lastText"></div></div>
+    <div class="caption">
+      <div class="say" id="hint">চাপ দিয়ে বলুন</div>
+      <div class="timer" id="timer">০০:০০</div>
+      <div class="listening"><span class="dot"></span>শুনছি · থামাতে চাপুন</div>
+      <div class="saved" id="saved"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="savedText">সংরক্ষিত</span></div>
+      <div class="status" id="status"></div>
+    </div>
   </main>
 
-  <button id="openBtn">📖 আমার লেখা খুলুন</button>
+  <div class="last" id="last"><div class="tag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>এইমাত্র লেখা হলো</div><div id="lastText"></div></div>
+
+  <button id="openBtn" aria-label="আমার লেখা খুলুন"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1V19c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><line x1="12" y1="6.5" x2="12" y2="20"/></svg></span>আমার লেখা</button>
   <div class="tiny" id="tiny"></div>
 
   <section class="setup" id="setup">
@@ -175,7 +193,19 @@
   function qAll() { return tx('readonly', function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.createdAt - y.createdAt; }); }); }
 
   // ---------- status UI ----------
-  function setStatus(text, cls) { var s = $('status'); s.textContent = text || ''; s.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setStatus(text, cls) {
+    var s = $('status');
+    if (cls === 'ok') { s.textContent = ''; s.className = 'status'; showSaved(); return; }
+    $('saved').classList.remove('show');
+    s.textContent = text || ''; s.className = 'status' + (cls ? ' ' + cls : '');
+  }
+  function todayKey() { return 'saved-' + new Date().toDateString(); }
+  function showSaved() {
+    var n = +(localStorage.getItem(todayKey()) || 0);
+    if (!n) return;
+    $('savedText').textContent = 'সংরক্ষিত · আজ ' + bn(n) + 'টি';
+    $('saved').classList.add('show');
+  }
   function showLast(text) { $('lastText').textContent = text; $('last').classList.add('show'); }
   function tiny(t) { $('tiny').textContent = t || ''; }
 
@@ -204,11 +234,11 @@
     qAll().then(function loop(items) {
       if (!items.length) {
         uploading = false;
-        if (!recording) setStatus('✓ সব লেখা সংরক্ষিত', 'ok');
+        if (!recording) setStatus('', 'ok');
         return;
       }
       var left = items.length;
-      setStatus('✍️ লেখা হচ্ছে… ' + (left > 1 ? '(' + bn(left) + 'টি অংশ বাকি)' : ''));
+      setStatus('লেখা হচ্ছে…' + (left > 1 ? ' (' + bn(left) + 'টি অংশ বাকি)' : ''));
       var c = items[0];
       return blobToBase64(c.blob).then(function (b64) {
         return post({
@@ -218,6 +248,7 @@
         });
       }).then(function (res) {
         if (!res || !res.ok) throw Object.assign(new Error(res && res.error || 'server'), { server: true });
+        if (!res.duplicate) localStorage.setItem(todayKey(), String(+(localStorage.getItem(todayKey()) || 0) + 1));
         if (res.docUrl) localStorage.setItem('lastDoc', JSON.stringify({ url: res.docUrl, day: new Date().toDateString() }));
         if (res.text) {
           // Show everything said in this recording, not just the latest part.
@@ -280,7 +311,7 @@
   function tick() {
     var elapsed = Date.now() - sessionStart;
     var s = Math.floor(elapsed / 1000);
-    $('hint').innerHTML = 'শুনছি… <span class="timer">' + bn(pad(Math.floor(s / 60))) + ':' + bn(pad(s % 60)) + '</span>';
+    $('timer').textContent = bn(pad(Math.floor(s / 60))) + ':' + bn(pad(s % 60));
     // level meter + silence detection
     var lvl = 0;
     if (analyser) {
@@ -290,7 +321,7 @@
       for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
       lvl = Math.sqrt(sum / buf.length);
     }
-    $('level').style.transform = 'scale(' + (1 + Math.min(lvl * 4, 0.28)) + ')';
+    $('level').style.transform = 'scale(' + (1 + Math.min(lvl * 2.5, 0.12)) + ')';
     silentMs = lvl < 0.02 ? silentMs + 100 : 0;
     var seg = Date.now() - segStart;
     // Send long talks in parts, cutting at a pause when possible.
@@ -317,10 +348,9 @@
         startSegment();
         recording = true;
         document.body.classList.add('recording');
-        $('btnLabel').textContent = 'থামুন';
         $('bigBtn').setAttribute('aria-label', 'থামুন');
         $('iconMic').style.display = 'none'; $('iconStop').style.display = '';
-        setStatus('কথা শেষ হলে লাল বোতামে চাপুন');
+        setStatus('');
         tick(); tickTimer = setInterval(tick, 100);
         if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
       })
@@ -340,12 +370,11 @@
     }, 300);
     if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
     document.body.classList.remove('recording');
-    $('btnLabel').textContent = 'কথা বলুন';
     $('bigBtn').setAttribute('aria-label', 'কথা বলুন');
     $('iconMic').style.display = ''; $('iconStop').style.display = 'none';
     $('level').style.transform = 'scale(1)';
-    $('hint').textContent = 'আবার বলতে বোতামে চাপুন';
-    setStatus('✍️ লেখা হচ্ছে…');
+    $('hint').textContent = 'আবার বলতে চাপুন';
+    setStatus('লেখা হচ্ছে…');
   }
 
   var lastTap = 0;
