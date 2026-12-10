@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="স্মৃতিকথা">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f1e6">
+<title>আমার স্মৃতিকথা</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f1e6;
+    --ink: #2b2118;
+    --muted: #7a6a58;
+    --green: #2f7d4f;
+    --green-dark: #1f5a37;
+    --red: #c0392b;
+    --red-dark: #8e2a20;
+    --card: #fffaf1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    min-height: 100%;
+    -webkit-user-select: none; user-select: none;
+  }
+  header { text-align: center; margin-top: 8px; }
+  h1 { font-size: 34px; margin: 0; font-weight: 700; letter-spacing: 0.5px; }
+  .date { font-size: 20px; color: var(--muted); margin-top: 2px; }
+
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 520px; gap: 18px; }
+
+  .mic-wrap { position: relative; width: min(72vw, 300px); aspect-ratio: 1; display: grid; place-items: center; }
+  .level { position: absolute; inset: 0; border-radius: 50%; background: rgba(192,57,43,0.18); transform: scale(1); transition: transform 90ms linear; }
+  #bigBtn {
+    position: relative; width: 100%; height: 100%; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #3f9a63, var(--green) 55%, var(--green-dark));
+    color: #fff; font-family: inherit;
+    box-shadow: 0 14px 30px rgba(31,90,55,0.35), inset 0 -6px 0 rgba(0,0,0,0.15);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 120ms ease, background 200ms ease;
+  }
+  #bigBtn:active { transform: scale(0.97); }
+  #bigBtn svg { width: 34%; height: auto; }
+  #bigBtn .label { font-size: clamp(30px, 9vw, 42px); font-weight: 700; line-height: 1.1; }
+  body.recording #bigBtn {
+    background: radial-gradient(circle at 35% 30%, #d9544a, var(--red) 55%, var(--red-dark));
+    box-shadow: 0 14px 30px rgba(142,42,32,0.35), inset 0 -6px 0 rgba(0,0,0,0.15);
+  }
+  .hint { font-size: 24px; text-align: center; min-height: 1.4em; font-weight: 600; }
+  .timer { font-variant-numeric: tabular-nums; }
+
+  .status { font-size: 19px; text-align: center; color: var(--muted); min-height: 1.4em; padding: 0 8px; }
+  .status.ok { color: var(--green-dark); }
+  .status.warn { color: #a05a00; }
+
+  .last { width: 100%; background: var(--card); border-radius: 18px; padding: 16px 18px; font-size: 21px; line-height: 1.6;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-height: 30vh; overflow: auto; display: none; white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
+  .last.show { display: block; }
+  .last .tag { font-size: 15px; color: var(--green-dark); font-weight: 700; margin-bottom: 4px; }
+
+  #openBtn {
+    width: 100%; max-width: 520px; font-family: inherit; font-size: 26px; font-weight: 700;
+    padding: 18px 16px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  #openBtn:active { background: #f0e8da; }
+  body.recording #openBtn { opacity: 0.35; pointer-events: none; }
+
+  .setup { display: none; width: 100%; max-width: 520px; background: var(--card); padding: 20px; border-radius: 16px; font-size: 17px; }
+  .setup input { width: 100%; font-size: 16px; padding: 10px; margin: 6px 0 14px; border-radius: 8px; border: 1px solid #bbb; font-family: monospace; -webkit-user-select: text; user-select: text; }
+  .setup button { font-size: 18px; padding: 10px 18px; border-radius: 10px; border: none; background: var(--green); color: #fff; }
+  body.needs-setup main, body.needs-setup #openBtn { display: none; }
+  body.needs-setup .setup { display: block; }
+  .tiny { font-size: 12px; color: #a89886; margin-top: 10px; text-align: center; min-height: 1em; word-break: break-word; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>আমার স্মৃতিকথা</h1>
+    <div class="date" id="today"></div>
+  </header>
+
+  <main>
+    <div class="mic-wrap">
+      <div class="level" id="level"></div>
+      <button id="bigBtn" aria-label="কথা বলুন">
+        <svg id="iconMic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <svg id="iconStop" viewBox="0 0 24 24" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+        <span class="label" id="btnLabel">কথা বলুন</span>
+      </button>
+    </div>
+    <div class="hint" id="hint">শুরু করতে বোতামে চাপুন</div>
+    <div class="status" id="status"></div>
+    <div class="last" id="last"><div class="tag">✓ শেষ যা লেখা হয়েছে</div><div id="lastText"></div></div>
+  </main>
+
+  <button id="openBtn">📖 আমার লেখা খুলুন</button>
+  <div class="tiny" id="tiny"></div>
+
+  <section class="setup" id="setup">
+    <b>One-time setup (for Taj)</b>
+    <p>Paste the Apps Script web app URL and the APP_SECRET. Or open this page with a link like <code>#u=URL&amp;k=SECRET</code>.</p>
+    <label>Web app URL<input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+    <label>APP_SECRET<input id="cfgKey"></label>
+    <button id="cfgSave">Save</button>
+  </section>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- small helpers ----------
+  var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function $(id) { return document.getElementById(id); }
+  var TZ = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+
+  var d = new Date();
+  $('today').textContent = bn(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + bn(d.getFullYear());
+
+  // ---------- config (from #u=...&k=... or saved) ----------
+  function readConfig() {
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (h.get('u') && h.get('k')) {
+      localStorage.setItem('cfg', JSON.stringify({ u: h.get('u'), k: h.get('k') }));
+    }
+    try { return JSON.parse(localStorage.getItem('cfg') || 'null'); } catch (e) { return null; }
+  }
+  var cfg = readConfig();
+  var DEMO = /(^|[#&])demo\b/.test(location.hash);
+  if (DEMO) cfg = { u: 'demo', k: 'demo' }; // try the screens without a backend
+  if (!cfg) document.body.classList.add('needs-setup');
+  $('cfgSave').onclick = function () {
+    var u = $('cfgUrl').value.trim(), k = $('cfgKey').value.trim();
+    if (!u || !k) return;
+    localStorage.setItem('cfg', JSON.stringify({ u: u, k: k }));
+    // Keep settings in the address so "Add to Home Screen" remembers them.
+    location.hash = 'u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k);
+    location.reload();
+  };
+
+  // ---------- local queue (IndexedDB) so recordings are never lost ----------
+  var dbp = new Promise(function (res, rej) {
+    var r = indexedDB.open('baba-notes', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('chunks', { keyPath: 'id' }); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+  function tx(mode, fn) {
+    return dbp.then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction('chunks', mode);
+        var out = fn(t.objectStore('chunks'));
+        t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+  function qAdd(c) { return tx('readwrite', function (s) { return s.put(c); }); }
+  function qDel(id) { return tx('readwrite', function (s) { return s.delete(id); }); }
+  function qAll() { return tx('readonly', function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.createdAt - y.createdAt; }); }); }
+
+  // ---------- status UI ----------
+  function setStatus(text, cls) { var s = $('status'); s.textContent = text || ''; s.className = 'status' + (cls ? ' ' + cls : ''); }
+  function showLast(text) { $('lastText').textContent = text; $('last').classList.add('show'); }
+  function tiny(t) { $('tiny').textContent = t || ''; }
+
+  // ---------- uploading ----------
+  var uploading = false, retryTimer = null, shownSession = null, shownText = '';
+  function blobToBase64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { rej(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function post(body) {
+    if (DEMO) return new Promise(function (res) {
+      setTimeout(function () { res({ ok: true, text: '(ডেমো) রেকর্ডিং ঠিকমতো হয়েছে। আসল অ্যাপে এখানে আপনার বলা কথাগুলো লেখা হয়ে দেখাবে।' }); }, 1500);
+    });
+    return fetch(cfg.u, { method: 'POST', body: JSON.stringify(body) }) // text/plain: no CORS preflight
+      .then(function (r) { return r.json(); });
+  }
+
+  function processQueue() {
+    if (uploading || !cfg) return;
+    uploading = true;
+    clearTimeout(retryTimer);
+    qAll().then(function loop(items) {
+      if (!items.length) {
+        uploading = false;
+        if (!recording) setStatus('✓ সব লেখা সংরক্ষিত', 'ok');
+        return;
+      }
+      var left = items.length;
+      setStatus('✍️ লেখা হচ্ছে… ' + (left > 1 ? '(' + bn(left) + 'টি অংশ বাকি)' : ''));
+      var c = items[0];
+      return blobToBase64(c.blob).then(function (b64) {
+        return post({
+          action: 'transcribe', secret: cfg.k, chunkId: c.id, sessionId: c.sessionId,
+          sessionStart: c.sessionStart, chunkIndex: c.chunkIndex, tz: TZ,
+          mimeType: c.mime, audioBase64: b64
+        });
+      }).then(function (res) {
+        if (!res || !res.ok) throw Object.assign(new Error(res && res.error || 'server'), { server: true });
+        if (res.docUrl) localStorage.setItem('lastDoc', JSON.stringify({ url: res.docUrl, day: new Date().toDateString() }));
+        if (res.text) {
+          // Show everything said in this recording, not just the latest part.
+          shownText = (shownSession === c.sessionId && shownText ? shownText + '\n\n' : '') + res.text;
+          shownSession = c.sessionId;
+          showLast(shownText);
+        }
+        tiny('');
+        return qDel(c.id).then(qAll).then(loop);
+      });
+    }).catch(function (err) {
+      uploading = false;
+      if (err && err.server) {
+        setStatus('একটু সমস্যা হয়েছে। রেকর্ডিং ফোনে রাখা আছে, আবার চেষ্টা করছি।', 'warn');
+        tiny(String(err.message).slice(0, 200));
+      } else {
+        setStatus('ইন্টারনেট নেই। রেকর্ডিং ফোনে রাখা আছে, পরে নিজেই পাঠানো হবে।', 'warn');
+      }
+      retryTimer = setTimeout(processQueue, 20000);
+    });
+  }
+  window.addEventListener('online', processQueue);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) processQueue(); });
+
+  // ---------- recording ----------
+  var recording = false, stream = null, rec = null, audioCtx = null, analyser = null;
+  var sessionId = null, sessionStart = 0, chunkIndex = 0, segStart = 0, silentMs = 0, tickTimer = null, wakeLock = null, mime = '';
+  var MIN_SEG = 4 * 60 * 1000, MAX_SEG = 6 * 60 * 1000;
+  var segOverride = +new URLSearchParams(location.search).get('seg'); // testing only
+  if (segOverride > 0) { MIN_SEG = segOverride; MAX_SEG = segOverride * 1.5; }
+
+  function pickMime() {
+    var opts = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < opts.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(opts[i])) return opts[i];
+    return '';
+  }
+
+  function startSegment() {
+    var parts = [];
+    var index = chunkIndex++;
+    var r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+    var began = Date.now();
+    r.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    r.onstop = function () {
+      if (!parts.length || Date.now() - began < 1200) return; // ignore accidental taps
+      var type = r.mimeType || mime || 'audio/webm';
+      var blob = new Blob(parts, { type: type });
+      qAdd({ id: sessionId + '-' + index, sessionId: sessionId, sessionStart: sessionStart, chunkIndex: index,
+             mime: type, blob: blob, createdAt: Date.now() })
+        .then(processQueue);
+    };
+    r.start(1000);
+    rec = r;
+    segStart = Date.now();
+    silentMs = 0;
+  }
+
+  function rotate() { var old = rec; startSegment(); try { old.stop(); } catch (e) {} }
+
+  function tick() {
+    var elapsed = Date.now() - sessionStart;
+    var s = Math.floor(elapsed / 1000);
+    $('hint').innerHTML = 'শুনছি… <span class="timer">' + bn(pad(Math.floor(s / 60))) + ':' + bn(pad(s % 60)) + '</span>';
+    // level meter + silence detection
+    var lvl = 0;
+    if (analyser) {
+      var buf = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+      lvl = Math.sqrt(sum / buf.length);
+    }
+    $('level').style.transform = 'scale(' + (1 + Math.min(lvl * 4, 0.28)) + ')';
+    silentMs = lvl < 0.02 ? silentMs + 100 : 0;
+    var seg = Date.now() - segStart;
+    // Send long talks in parts, cutting at a pause when possible.
+    if ((seg > MIN_SEG && silentMs >= 700) || seg > MAX_SEG) rotate();
+  }
+
+  function start() {
+    if (!cfg) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { setStatus('এই ফোনে রেকর্ডিং চলছে না। অন্য ব্রাউজার ব্যবহার করুন।', 'warn'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (s) {
+        stream = s;
+        mime = pickMime();
+        sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        sessionStart = Date.now();
+        chunkIndex = 0;
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var src = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024;
+          src.connect(analyser);
+        } catch (e) { analyser = null; }
+        stream.getAudioTracks()[0].addEventListener('ended', function () { if (recording) stop(); });
+        startSegment();
+        recording = true;
+        document.body.classList.add('recording');
+        $('btnLabel').textContent = 'থামুন';
+        $('bigBtn').setAttribute('aria-label', 'থামুন');
+        $('iconMic').style.display = 'none'; $('iconStop').style.display = '';
+        setStatus('কথা শেষ হলে লাল বোতামে চাপুন');
+        tick(); tickTimer = setInterval(tick, 100);
+        if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
+      })
+      .catch(function () {
+        setStatus('মাইক্রোফোনের অনুমতি দরকার। অনুমতি চাইলে "Allow" চাপুন।', 'warn');
+      });
+  }
+
+  function stop() {
+    recording = false;
+    clearInterval(tickTimer);
+    try { rec && rec.stop(); } catch (e) {}
+    setTimeout(function () {
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      if (audioCtx) audioCtx.close().catch(function () {});
+      stream = null; audioCtx = null; analyser = null;
+    }, 300);
+    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+    document.body.classList.remove('recording');
+    $('btnLabel').textContent = 'কথা বলুন';
+    $('bigBtn').setAttribute('aria-label', 'কথা বলুন');
+    $('iconMic').style.display = ''; $('iconStop').style.display = 'none';
+    $('level').style.transform = 'scale(1)';
+    $('hint').textContent = 'আবার বলতে বোতামে চাপুন';
+    setStatus('✍️ লেখা হচ্ছে…');
+  }
+
+  var lastTap = 0;
+  $('bigBtn').addEventListener('click', function () {
+    if (Date.now() - lastTap < 800) return; // ignore accidental double taps
+    lastTap = Date.now();
+    recording ? stop() : start();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && recording && wakeLock === null && navigator.wakeLock) {
+      navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
+    }
+  });
+  window.addEventListener('beforeunload', function (e) { if (recording) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- open the doc ----------
+  $('openBtn').addEventListener('click', function () {
+    if (!cfg) return;
+    if (DEMO) { setStatus('ডেমো: আসল অ্যাপে এখানে আজকের Google Doc খুলবে।'); return; }
+    var w = window.open('about:blank', '_blank');
+    var go = function (url) { if (w) w.location.href = url; else location.href = url; };
+    fetch(cfg.u + '?action=today&secret=' + encodeURIComponent(cfg.k) + '&tz=' + encodeURIComponent(TZ))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error);
+        go(res.docUrl || res.folderUrl);
+      })
+      .catch(function () {
+        var last = null; try { last = JSON.parse(localStorage.getItem('lastDoc') || 'null'); } catch (e) {}
+        if (last && last.url) go(last.url);
+        else { if (w) w.close(); setStatus('এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।', 'warn'); }
+      });
+  });
+
+  if (cfg) processQueue();
+})();
+</script>
+</body>
+</html>
