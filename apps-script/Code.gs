@@ -248,8 +248,6 @@ function getOrCreateDoc_(dateKey, started) {
   var title = body.getParagraphs()[0];
   title.setText('স্মৃতিকথা: ' + bnDate_(dateKey));
   try { title.setHeading(DocumentApp.ParagraphHeading.TITLE); } catch (e) { title.editAsText().setFontSize(24).setBold(true); }
-  var note = body.appendParagraph('কথা থেকে লেখা খসড়া নোট। ইচ্ছেমতো ঠিক করে নিন।');
-  note.editAsText().setFontSize(10).setForegroundColor('#666666').setItalic(true);
   doc.saveAndClose();
   return DocumentApp.openById(doc.getId());
 }
