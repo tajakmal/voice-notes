@@ -45,7 +45,7 @@ Sign in to the Google account that should own the notes (Baba's, or yours if you
 
 1. On his phone, open this link (fill in your values):
 
-   `PAGE_URL#u=WEB_APP_URL&k=APP_SECRET`
+   `https://tajakmal.github.io/voice-notes/#u=WEB_APP_URL&k=APP_SECRET`
 
 2. Tap the green button once and allow the microphone.
 3. Add it to the home screen so it opens like an app:
@@ -57,5 +57,5 @@ Sign in to the Google account that should own the notes (Baba's, or yours if you
 
 - If the internet drops, recordings wait safely on the phone and are sent automatically later. Keep the app open until it says **✓ সব লেখা সংরক্ষিত**.
 - Long talks are cut into parts of about 4 to 6 minutes at a pause and joined in the same doc.
-- To try the screens without any setup, open `PAGE_URL#demo`.
+- To try the screens without any setup, open https://tajakmal.github.io/voice-notes/#demo.
 - If you change `Code.gs` later: **Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy**. The URL stays the same.

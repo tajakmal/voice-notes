@@ -9,4 +9,4 @@ and the original audio is kept next to it.
 - `SETUP.md`: one-time setup steps
 
 The page holds no secrets. The backend URL and password are passed in the link's `#` part and stay on the phone.
-Open the page with `#demo` to try it without a backend.
+Live page: https://tajakmal.github.io/voice-notes/ (add `#demo` to try it without a backend).
