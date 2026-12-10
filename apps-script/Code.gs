@@ -85,6 +85,7 @@ function handleTranscribe_(req) {
   var dateKey = Utilities.formatDate(started, tz, 'yyyy-MM-dd');
   var mime = String(req.mimeType || 'audio/webm').split(';')[0];
   var ext = mime.indexOf('mp4') >= 0 || mime.indexOf('m4a') >= 0 ? 'm4a'
+    : mime.indexOf('mpeg') >= 0 || mime.indexOf('mp3') >= 0 ? 'mp3'
     : mime.indexOf('ogg') >= 0 ? 'ogg'
     : mime.indexOf('wav') >= 0 ? 'wav' : 'webm';
 
@@ -167,8 +168,9 @@ function appendToDoc_(doc, req, started, tz, text, audioFile) {
   var isNewRecording = Number(req.chunkIndex || 0) === 0;
 
   if (isNewRecording) {
+    // Styled by hand: setHeading() on appended paragraphs fails intermittently in DocumentApp.
     var heading = body.appendParagraph('রেকর্ডিং, ' + bnTime_(started, tz));
-    heading.setHeading(DocumentApp.ParagraphHeading.HEADING_2);
+    heading.setSpacingBefore(18).setSpacingAfter(6);
     heading.editAsText().setFontSize(16).setForegroundColor('#1a5c3a').setItalic(false).setBold(true).setLinkUrl(null);
   }
 
@@ -176,12 +178,10 @@ function appendToDoc_(doc, req, started, tz, text, audioFile) {
   // Split on line breaks, and group long runs of sentences into readable paragraphs.
   paragraphsFrom_(text).forEach(function (t) {
     var p = body.appendParagraph(t);
-    p.setHeading(DocumentApp.ParagraphHeading.NORMAL);
     p.editAsText().setFontSize(BODY_FONT_SIZE).setForegroundColor('#000000').setItalic(false).setBold(false).setLinkUrl(null);
   });
 
   var link = body.appendParagraph('🔊 মূল রেকর্ডিং শুনুন');
-  link.setHeading(DocumentApp.ParagraphHeading.NORMAL);
   link.editAsText().setFontSize(9).setForegroundColor('#888888').setItalic(false).setBold(false).setLinkUrl(audioFile.getUrl());
   doc.saveAndClose();
 }
@@ -247,7 +247,7 @@ function getOrCreateDoc_(dateKey, started) {
   var body = doc.getBody();
   var title = body.getParagraphs()[0];
   title.setText('স্মৃতিকথা: ' + bnDate_(dateKey));
-  title.setHeading(DocumentApp.ParagraphHeading.TITLE);
+  try { title.setHeading(DocumentApp.ParagraphHeading.TITLE); } catch (e) { title.editAsText().setFontSize(24).setBold(true); }
   var note = body.appendParagraph('কথা থেকে লেখা খসড়া নোট। ইচ্ছেমতো ঠিক করে নিন।');
   note.editAsText().setFontSize(10).setForegroundColor('#666666').setItalic(true);
   doc.saveAndClose();
