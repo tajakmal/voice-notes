@@ -16,6 +16,8 @@
 var FOLDER_ID = '19Q2IHx-1LIu9Gu_1E3u9clBrS5vWBUKs'; // Taj's AUTOBIOGRAPHY folder in Drive
 var FOLDER_NAME = "Baba's Autobiography";   // only used if FOLDER_ID is empty
 var AUDIO_SUBFOLDER = 'Audio recordings';    // original voice files go here
+var TEST_FOLDER_NAME = 'Testing (safe to delete)'; // test-link recordings go here, inside the main folder
+var TEST_MODE = false;                        // set per request
 var DOC_TITLE_SUFFIX = 'স্মৃতিকথা';           // doc title: "2026-12-10 স্মৃতিকথা"
 var MODEL_ID = 'scribe_v3';
 var LANGUAGE = 'bn';                         // Bangla
@@ -34,6 +36,7 @@ function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents);
     checkSecret_(req.secret);
+    TEST_MODE = req.test === true;
     if (req.action === 'transcribe') return json_(handleTranscribe_(req));
     if (req.action === 'ping') return json_({ ok: true });
     throw new Error('Unknown action');
@@ -46,15 +49,19 @@ function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
     checkSecret_(p.secret);
+    TEST_MODE = p.test === '1';
     if (p.action === 'today') {
       var tz = validTz_(p.tz);
       var dateKey = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
       var doc = findDoc_(dateKey);
-      return json_({
+      var out = {
         ok: true,
         docUrl: doc ? doc.getUrl() : null,
         folderUrl: getFolder_().getUrl()
-      });
+      };
+      // text=1: also send today's Doc contents so the app can show them (including any edits).
+      if (p.text === '1') out.blocks = doc ? docBlocks_(DocumentApp.openById(doc.getId())) : [];
+      return json_(out);
     }
     return json_({ ok: true });
   } catch (err) {
@@ -186,6 +193,18 @@ function appendToDoc_(doc, req, started, tz, text, audioFile) {
   doc.saveAndClose();
 }
 
+// Today's Doc as simple blocks for the app: recording headings ('h') and text ('p').
+function docBlocks_(doc) {
+  var paras = doc.getBody().getParagraphs();
+  var blocks = [];
+  for (var i = 1; i < paras.length; i++) { // 0 is the title
+    var t = paras[i].getText().trim();
+    if (!t || t.indexOf('🔊') === 0) continue;
+    blocks.push({ k: t.indexOf('রেকর্ডিং, ') === 0 ? 'h' : 'p', t: t });
+  }
+  return blocks.slice(-300);
+}
+
 function paragraphsFrom_(text) {
   var out = [];
   text.split(/\n+/).forEach(function (block) {
@@ -207,7 +226,16 @@ function paragraphsFrom_(text) {
 
 // ---------- Drive helpers ----------
 
+// Baba's folder, or the Testing subfolder inside it for requests from the test link.
 function getFolder_() {
+  var main = getMainFolder_();
+  if (!TEST_MODE) return main;
+  var it = main.getFoldersByName(TEST_FOLDER_NAME);
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; }
+  return main.createFolder(TEST_FOLDER_NAME);
+}
+
+function getMainFolder_() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('FOLDER_ID') || FOLDER_ID;
   if (id) {
@@ -225,7 +253,7 @@ function getAudioFolder_() {
   return it.hasNext() ? it.next() : parent.createFolder(AUDIO_SUBFOLDER);
 }
 
-function docTitle_(dateKey) { return dateKey + ' ' + DOC_TITLE_SUFFIX; }
+function docTitle_(dateKey) { return (TEST_MODE ? 'TEST ' : '') + dateKey + ' ' + DOC_TITLE_SUFFIX; }
 
 function findDoc_(dateKey) {
   var it = getFolder_().getFilesByName(docTitle_(dateKey));
