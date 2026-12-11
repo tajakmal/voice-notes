@@ -39,6 +39,7 @@ function doPost(e) {
     TEST_MODE = req.test === true;
     if (req.action === 'transcribe') return json_(handleTranscribe_(req));
     if (req.action === 'ping') return json_({ ok: true });
+    if (req.action === 'markPrinted') return json_(markPrinted_(req.dates || []));
     throw new Error('Unknown action');
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -63,6 +64,8 @@ function doGet(e) {
       if (p.text === '1') out.blocks = doc ? docBlocks_(DocumentApp.openById(doc.getId())) : [];
       return json_(out);
     }
+    if (p.action === 'days') return json_({ ok: true, days: listDays_(Number(p.limit) || 30) });
+    if (p.action === 'docs') return json_({ ok: true, docs: docsByDate_(String(p.dates || '').split(',')) });
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -203,6 +206,57 @@ function docBlocks_(doc) {
     blocks.push({ k: t.indexOf('রেকর্ডিং, ') === 0 ? 'h' : 'p', t: t });
   }
   return blocks.slice(-300);
+}
+
+// ---------- printing ----------
+
+function printedKey_(dateKey) { return (TEST_MODE ? 'tprinted_' : 'printed_') + dateKey; }
+
+// Daily Docs, newest first, with a few numbers for the print picker.
+// Counts are cached per Doc and only recomputed when the Doc changes.
+function listDays_(limit) {
+  var props = PropertiesService.getScriptProperties();
+  var all = props.getProperties();
+  var re = TEST_MODE ? /^TEST (\d{4}-\d{2}-\d{2}) / : /^(\d{4}-\d{2}-\d{2}) /;
+  var files = [];
+  var it = getFolder_().getFilesByType(MimeType.GOOGLE_DOCS);
+  while (it.hasNext()) {
+    var f = it.next();
+    var m = re.exec(f.getName());
+    if (m && !f.isTrashed()) files.push({ date: m[1], file: f });
+  }
+  files.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  return files.slice(0, Math.min(limit, 60)).map(function (x) {
+    var id = x.file.getId(), updated = x.file.getLastUpdated().getTime();
+    var meta = null;
+    try { meta = JSON.parse(all['meta_' + id] || 'null'); } catch (e) {}
+    if (!meta || meta.u !== updated) {
+      var blocks = docBlocks_(DocumentApp.openById(id));
+      var chars = 0, rec = 0;
+      blocks.forEach(function (b) { if (b.k === 'h') rec++; else chars += b.t.length; });
+      meta = { u: updated, rec: rec, chars: chars };
+      props.setProperty('meta_' + id, JSON.stringify(meta));
+    }
+    return { date: x.date, recordings: meta.rec, chars: meta.chars, printed: !!all[printedKey_(x.date)] };
+  });
+}
+
+function docsByDate_(dates) {
+  var out = {};
+  dates.slice(0, 31).forEach(function (d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    var f = findDoc_(d);
+    out[d] = f ? docBlocks_(DocumentApp.openById(f.getId())) : [];
+  });
+  return out;
+}
+
+function markPrinted_(dates) {
+  var props = PropertiesService.getScriptProperties();
+  dates.slice(0, 31).forEach(function (d) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) props.setProperty(printedKey_(d), String(Date.now()));
+  });
+  return { ok: true };
 }
 
 function paragraphsFrom_(text) {

@@ -114,10 +114,78 @@
   #openBtn .ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--green); display: flex; align-items: center; justify-content: center; }
   body.recording #openBtn, body.processing #openBtn { opacity: 0.35; pointer-events: none; }
 
+  /* card: tap to read */
+  .last { cursor: pointer; }
+  .last .tag { justify-content: space-between; }
+  .last .more { margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--green); }
+  /* bottom buttons */
+  .dock { display: flex; gap: 12px; }
+  .dock #openBtn { flex: 1.35; white-space: nowrap; gap: 10px; padding: 14px 12px; font-size: 21px; }
+  .dock #openBtn .ic { width: 34px; height: 34px; border-radius: 10px; flex: none; }
+  #printBtn { white-space: nowrap; font-size: 21px; }
+  #printBtn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 22px; font-weight: 600;
+    color: var(--green); background: #fff; border: 2px solid var(--green-line); border-radius: 26px; padding: 12px 14px; cursor: pointer;
+    box-shadow: 0 5px 0 var(--green-line); transition: transform 110ms ease, box-shadow 110ms ease, opacity 200ms; }
+  #printBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-line); }
+  body.recording #printBtn, body.processing #printBtn { opacity: 0.35; pointer-events: none; }
+  /* full-screen sheets (reader, print picker) */
+  .sheet { position: fixed; inset: 0; background: #fff; z-index: 10; display: none; flex-direction: column; max-width: none !important; }
+  .sheet.open { display: flex; }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: max(18px, calc(env(safe-area-inset-top) + 10px)) 20px 12px; border-bottom: 1.5px solid var(--green-line); }
+  .back { background: var(--green-soft); color: var(--green); border: none; border-radius: 999px; padding: 10px 18px 10px 14px;
+    font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+  .sheet-title { text-align: right; }
+  .sheet-title b { display: block; font-family: 'Tiro Bangla', serif; font-weight: 400; font-size: 22px; color: var(--green); line-height: 1.2; }
+  .sheet-title span { font-size: 14px; color: var(--muted); }
+  .sheet-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 6px 24px 24px; }
+  .sheet-body > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .sheet-foot { padding: 12px 22px max(22px, env(safe-area-inset-bottom)); display: flex; gap: 12px; border-top: 1.5px solid var(--green-line); }
+  .sheet-foot button { flex: 1; }
+  #readerText { -webkit-user-select: text; user-select: text; }
+  #readerText .h { font-size: 16px; font-weight: 700; color: var(--green); margin: 22px 0 6px; }
+  #readerText .p { font-size: 22px; line-height: 1.75; margin: 0 0 14px; }
+  .bigbtn { font-family: inherit; font-size: 22px; font-weight: 600; border-radius: 26px; padding: 14px 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform 110ms ease, box-shadow 110ms ease, opacity 200ms; }
+  .bigbtn.primary { background: var(--green); color: #fff; border: none; box-shadow: 0 5px 0 var(--green-lip); }
+  .bigbtn.ghost { background: #fff; color: var(--green); border: 2px solid var(--green-line); box-shadow: 0 5px 0 var(--green-line); }
+  .bigbtn:active { transform: translateY(3px); }
+  .bigbtn[disabled] { opacity: 0.45; pointer-events: none; }
+  .pick-h { font-family: 'Tiro Bangla', serif; font-size: 30px; color: var(--green); line-height: 1.3; margin: 16px auto 2px; }
+  .pick-sub { font-size: 16px; color: var(--muted); margin-bottom: 14px; }
+  .day { width: 100%; text-align: left; font-family: inherit; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 20px; background: #fff; border: 2px solid var(--green-line); margin: 0 auto 10px; }
+  .day .box { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #c9d6cf; background: #fff; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .day.on { background: var(--green-soft); border-color: var(--green); }
+  .day.on .box { background: var(--green); border-color: var(--green); }
+  .day .d { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 600; flex-wrap: wrap; }
+  .day .s { display: block; font-size: 15px; color: var(--muted); }
+  .badge { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+  .badge.new { color: var(--green); background: var(--green-soft); }
+  .day.on .badge.new { background: #fff; }
+  .badge.done { color: var(--muted); background: #f1f3f2; }
+  .linkbtn { display: block; margin: 6px auto 0; background: none; border: none; font-family: inherit; font-size: 17px; font-weight: 600; color: var(--green); cursor: pointer; padding: 8px; }
+  .pick-msg { text-align: center; font-size: 18px; color: var(--muted); padding: 30px 10px; }
+  #printArea { display: none; }
+  @media (max-height: 700px) { body.has-today .orb { --d: min(46vw, 175px); margin: 12px 0; } body.has-today .caption { min-height: 72px; } body.has-today main { gap: 10px; padding: 6px 0; } .last .more { display: none; } h1 { font-size: 30px; } }
+  @media print {
+    @page { size: letter; margin: 16mm 14mm 16mm 18mm; }
+    html, body { height: auto !important; overflow: visible !important; display: block !important; padding: 0 !important; background: #fff; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; max-width: none !important; color: #000; }
+    .pday { break-before: page; page-break-before: always; padding-right: 42mm; position: relative; }
+    .pday:first-child { break-before: auto; page-break-before: auto; }
+    .pday::after { content: ''; position: absolute; top: 14mm; bottom: 0; right: 36mm; border-left: 0.6pt dashed #999; }
+    .phead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.8pt solid #222; padding-bottom: 4pt; margin-bottom: 6pt; margin-right: -42mm; }
+    .phead b { font-family: 'Tiro Bangla', serif; font-weight: 400; font-size: 18pt; }
+    .phead span { font-size: 10pt; color: #444; }
+    .ph { font-size: 9.5pt; font-weight: 700; color: #333; margin: 14pt 0 3pt; break-after: avoid; page-break-after: avoid; }
+    .pp { font-size: 12.5pt; line-height: 2.15; margin: 0 0 8pt; orphans: 2; widows: 2; }
+  }
   .setup { display: none; background: #f3f7f5; padding: 20px; border-radius: 16px; font-size: 17px; }
   .setup input { width: 100%; font-size: 16px; padding: 10px; margin: 6px 0 14px; border-radius: 8px; border: 1px solid #bbb; font-family: monospace; -webkit-user-select: text; user-select: text; }
   .setup button { font-size: 18px; padding: 10px 18px; border-radius: 10px; border: none; background: var(--green); color: #fff; }
-  body.needs-setup main, body.needs-setup #openBtn, body.needs-setup #last { display: none; }
+  body.needs-setup main, body.needs-setup .dock, body.needs-setup #last { display: none; }
   body.needs-setup .setup { display: block; }
   .tiny { font-size: 12px; color: #9aa8a1; margin-top: 10px; text-align: center; min-height: 1em; word-break: break-word; }
   @media (max-height: 700px) { .orb { --d: min(56vw, 210px); } .caption { min-height: 92px; } main { gap: 16px; } }
@@ -149,10 +217,24 @@
     </div>
   </main>
 
-  <div class="last" id="last"><div class="tag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>আজকের লেখা</div><div id="lastText"></div></div>
+  <div class="last" id="last" role="button" aria-label="আজকের লেখা পুরোটা পড়ুন"><div class="tag"><span style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>আজকের লেখা</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></div><div id="lastText"></div><div class="more">পুরোটা পড়ুন ›</div></div>
 
-  <button id="openBtn" aria-label="আমার লেখা খুলুন"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1V19c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><line x1="12" y1="6.5" x2="12" y2="20"/></svg></span>আমার লেখা</button>
+  <div class="dock"><button id="openBtn" aria-label="আমার লেখা খুলুন"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1V19c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><line x1="12" y1="6.5" x2="12" y2="20"/></svg></span>আমার লেখা</button><button id="printBtn" aria-label="ছাপুন"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7" rx="1" fill="#fff"/></svg>ছাপুন</button></div>
   <div class="tiny" id="tiny"></div>
+
+  <section class="sheet" id="reader" aria-label="আজকের লেখা">
+    <div class="sheet-top"><button class="back" data-close>‹ ফিরে যান</button><div class="sheet-title"><b>আজকের লেখা</b><span id="readerDate"></span></div></div>
+    <div class="sheet-body" id="readerBody"><div id="readerText"></div></div>
+    <div class="sheet-foot"><button class="bigbtn ghost" id="readerPrint">ছাপুন</button><button class="bigbtn primary" data-close>আরও বলুন</button></div>
+  </section>
+
+  <section class="sheet" id="picker" aria-label="ছাপুন">
+    <div class="sheet-top"><button class="back" data-close>‹ ফিরে যান</button></div>
+    <div class="sheet-body"><div class="pick-h">কোন দিনগুলো ছাপবেন?</div><div class="pick-sub">নতুন দিনগুলো আগে থেকেই বাছাই করা আছে</div><div id="dayList"></div></div>
+    <div class="sheet-foot"><button class="bigbtn primary" id="doPrint" disabled>একটি দিন বাছুন</button></div>
+  </section>
+
+  <div id="printArea"></div>
 
   <section class="setup" id="setup">
     <b>One-time setup (for Taj)</b>
@@ -508,6 +590,122 @@
         if (last && last.url) go(last.url);
         else { if (w) w.close(); setStatus('এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।', 'warn'); }
       });
+  });
+
+  // ---------- full-screen sheets ----------
+  var WEEKDAYS = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  function dayLabel(key) { var p = key.split('-'); return bn(+p[2]) + ' ' + MONTHS[+p[1] - 1]; }
+  function dayLong(key) { var p = key.split('-'); var dt = new Date(+p[0], +p[1] - 1, +p[2]); return WEEKDAYS[dt.getDay()] + ', ' + dayLabel(key) + ' ' + bn(+p[0]); }
+  function localKey(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function openSheet(id) { $(id).classList.add('open'); }
+  function closeSheets() { Array.prototype.forEach.call(document.querySelectorAll('.sheet.open'), function (s) { s.classList.remove('open'); }); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeSheets); });
+
+  function blocksInto(el, blocks) {
+    el.textContent = '';
+    blocks.forEach(function (b) {
+      var d = document.createElement('div');
+      d.className = b.k === 'h' ? 'h' : 'p';
+      d.textContent = b.k === 'h' ? b.t.replace(/^রেকর্ডিং, /, '') : b.t;
+      el.appendChild(d);
+    });
+  }
+  $('last').addEventListener('click', function () {
+    if (window.getSelection && String(window.getSelection())) return; // selecting text, not opening
+    blocksInto($('readerText'), today);
+    $('readerDate').textContent = dayLabel(localKey(new Date()));
+    openSheet('reader');
+    var body = $('readerBody'); body.scrollTop = body.scrollHeight;
+  });
+
+  // ---------- printing ----------
+  var days = [], sel = {}, docCache = {}, shown = 10;
+  function apiGet(q) {
+    return fetch(cfg.u + '?' + q + (TEST ? '&test=1' : '') + '&secret=' + encodeURIComponent(cfg.k) + '&tz=' + encodeURIComponent(TZ))
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error || 'server'); return res; });
+  }
+  function demoDays() {
+    var out = [];
+    for (var i = 0; i < 4; i++) { var dt = new Date(Date.now() - i * 864e5); out.push({ date: localKey(dt), recordings: 3 - (i % 3), chars: 1400 * (i + 1), printed: i > 1 }); }
+    return out;
+  }
+  function pages(chars) { return Math.max(1, Math.round(chars / 1300)); }
+  function renderDays() {
+    var box = $('dayList'); box.textContent = '';
+    if (!days.length) { box.innerHTML = '<div class="pick-msg">এখনো কোনো লেখা নেই।</div>'; updatePrintBtn(); return; }
+    days.slice(0, shown).forEach(function (d) {
+      var b = document.createElement('button');
+      b.className = 'day' + (sel[d.date] ? ' on' : '');
+      b.innerHTML = '<span class="box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+        '<span style="flex:1"><span class="d"></span><span class="s"></span></span>';
+      b.querySelector('.d').textContent = dayLabel(d.date) + ' ';
+      var badge = document.createElement('span');
+      badge.className = 'badge ' + (d.printed ? 'done' : 'new');
+      badge.textContent = d.printed ? 'ছাপা হয়েছে' : 'নতুন';
+      b.querySelector('.d').appendChild(badge);
+      b.querySelector('.s').textContent = WEEKDAYS[new Date(d.date + 'T12:00').getDay()] + ' · ' + bn(d.recordings) + 'টি রেকর্ডিং · প্রায় ' + bn(pages(d.chars)) + ' পাতা';
+      b.addEventListener('click', function () { sel[d.date] = !sel[d.date]; if (sel[d.date]) loadDocs(); renderDays(); });
+      box.appendChild(b);
+    });
+    if (days.length > shown) {
+      var more = document.createElement('button'); more.className = 'linkbtn'; more.textContent = 'আগের দিনগুলো দেখুন ›';
+      more.addEventListener('click', function () { shown += 10; renderDays(); });
+      box.appendChild(more);
+    }
+    updatePrintBtn();
+  }
+  function selected() { return days.filter(function (d) { return sel[d.date]; }).map(function (d) { return d.date; }); }
+  function updatePrintBtn() {
+    var s = selected(), btn = $('doPrint');
+    var waiting = s.some(function (k) { return !docCache[k]; });
+    btn.disabled = !s.length || waiting;
+    btn.textContent = !s.length ? 'একটি দিন বাছুন' : waiting ? 'তৈরি হচ্ছে…' : 'ছাপুন · ' + bn(s.length) + 'টি দিন';
+  }
+  function loadDocs() {
+    var need = selected().filter(function (k) { return !docCache[k]; });
+    updatePrintBtn();
+    if (!need.length) return;
+    if (DEMO) { need.forEach(function (k) { docCache[k] = today.length ? today : [{ k: 'h', t: 'রেকর্ডিং, সকাল ৯:১২' }, { k: 'p', t: '(ডেমো) এখানে সেই দিনের লেখা ছাপা হবে।' }]; }); updatePrintBtn(); return; }
+    apiGet('action=docs&dates=' + need.join(','))
+      .then(function (res) { need.forEach(function (k) { docCache[k] = res.docs[k] || []; }); updatePrintBtn(); })
+      .catch(function () { $('doPrint').textContent = 'ইন্টারনেট নেই। একটু পরে চেষ্টা করুন।'; });
+  }
+  function openPicker() {
+    if (!cfg) return;
+    openSheet('picker');
+    $('dayList').innerHTML = '<div class="pick-msg">দিনগুলো আনা হচ্ছে…</div>';
+    $('doPrint').disabled = true; $('doPrint').textContent = 'একটি দিন বাছুন';
+    var got = DEMO ? Promise.resolve({ days: demoDays() }) : apiGet('action=days&limit=60');
+    got.then(function (res) {
+      days = res.days || []; sel = {}; shown = 10;
+      days.forEach(function (d) { if (!d.printed) sel[d.date] = true; });
+      renderDays(); loadDocs();
+    }).catch(function () { $('dayList').innerHTML = '<div class="pick-msg">ইন্টারনেট নেই। একটু পরে আবার চেষ্টা করুন।</div>'; });
+  }
+  $('printBtn').addEventListener('click', openPicker);
+  $('readerPrint').addEventListener('click', function () { closeSheets(); openPicker(); });
+  $('doPrint').addEventListener('click', function () {
+    var s = selected().slice().sort(); // oldest first on paper
+    if (!s.length) return;
+    var area = $('printArea'); area.textContent = '';
+    s.forEach(function (k) {
+      var sec = document.createElement('section'); sec.className = 'pday';
+      var head = document.createElement('div'); head.className = 'phead';
+      head.innerHTML = '<b>স্মৃতিকথা</b><span></span>'; head.querySelector('span').textContent = dayLong(k);
+      sec.appendChild(head);
+      (docCache[k] || []).forEach(function (b) {
+        var d = document.createElement('div');
+        d.className = b.k === 'h' ? 'ph' : 'pp';
+        d.textContent = b.k === 'h' ? b.t.replace(/^রেকর্ডিং, /, '') : b.t;
+        sec.appendChild(d);
+      });
+      area.appendChild(sec);
+    });
+    window.print(); // must run inside the tap, or iPhone ignores it
+    if (!DEMO) post({ action: 'markPrinted', secret: cfg.k, dates: s, test: TEST }).catch(function () {});
+    days.forEach(function (d) { if (sel[d.date]) d.printed = true; });
+    closeSheets();
   });
 
   if (cfg) { loadCache(); fetchToday(); processQueue(); }
